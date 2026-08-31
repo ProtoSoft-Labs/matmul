@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>OOD → Transcendent Operator LLM Ω²</title>
+<style>
+  :root{
+    --bg:#f7f8fb;--card:#fff;--ink:#111827;--muted:#667085;--line:#d9e1ee;--soft:#edf2f7;
+    --accent:#245cff;--accent2:#00a983;--warn:#d58500;--bad:#d64545;--good:#14835b;--violet:#7755ff;
+    --shadow:0 18px 55px rgba(15,23,42,.10);--r:22px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    --sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+  body{padding:12px}
+  .app{max-width:1500px;margin:0 auto;display:grid;gap:14px}
+  .top,.grid{display:grid;grid-template-columns:1.35fr .65fr;gap:14px;align-items:stretch}
+  .grid{grid-template-columns:1fr 1fr}
+  .card{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+  h1,h2,h3,p{margin:0}h1{font-size:clamp(20px,3vw,34px);letter-spacing:-.04em}h2{font-size:16px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:12px;line-height:1.45}
+  .formula{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(14px,1.75vw,23px);padding:17px;line-height:1.58;text-align:center;background:linear-gradient(135deg,#fff,#f0f5ff)}
+  .formula small{display:block;font-size:clamp(11px,1.05vw,15px);color:var(--muted);margin-top:8px;font-family:Georgia,"Times New Roman",serif;font-weight:600}
+  .explain{padding:15px;display:grid;gap:10px;color:#344054;font-size:13px;line-height:1.46}
+  .pillrow{display:flex;gap:7px;flex-wrap:wrap}.pill{background:#eef4ff;border:1px solid #d7e5ff;color:#245cff;border-radius:999px;padding:7px 10px;font-size:11px;font-weight:850}.pill.green{background:#ecfff7;border-color:#c8f0df;color:#087556}.pill.violet{background:#f3efff;border-color:#dfd5ff;color:#6545d7}
+  .controls{padding:15px;display:grid;gap:10px}.ctrl{display:grid;gap:6px;padding:9px;border:1px solid var(--line);background:#fbfdff;border-radius:15px}
+  .ctrl label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-weight:850;text-transform:uppercase;letter-spacing:.05em}input[type=range]{width:100%;accent-color:var(--accent)}
+  .buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.buttons button,.hudToggle{border:0;border-radius:13px;padding:11px 9px;font-weight:850;color:#fff;background:var(--accent);cursor:pointer;box-shadow:0 10px 25px rgba(36,92,255,.14)}
+  .buttons .secondary{background:#1f2937}.buttons .good{background:var(--good)}.buttons .warn{background:var(--warn)}
+  .hudToggle{position:fixed;right:12px;bottom:12px;z-index:20;background:#111827;padding:10px 13px}
+  .hudHidden .hudSection{display:none}
+  .workload{padding:15px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .workCell{border:1px solid var(--line);border-radius:14px;background:#fbfdff;padding:10px;min-width:0}.workCell b{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.workCell strong{display:block;font:850 15px/1.3 var(--mono);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vizWrap{position:relative;min-height:560px;background:radial-gradient(circle at 24% 15%,rgba(36,92,255,.16),transparent 32%),radial-gradient(circle at 80% 80%,rgba(0,169,131,.13),transparent 34%),linear-gradient(180deg,#fff,#f7faff)}
+  svg{display:block;width:100%;height:100%}#fieldSvg{height:560px}.badge,.status{position:absolute;top:14px;border-radius:999px;padding:9px 12px;font-weight:900;font-size:11px;z-index:2}.badge{left:14px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border:1px solid var(--line)}.status{right:14px;background:#111827;color:#fff}
+  .matrixPanel{padding:15px;display:grid;gap:11px}.matrices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.matrixBox{border:1px solid var(--line);border-radius:17px;background:#fbfdff;overflow:hidden}.matrixBox h3{padding:9px 11px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--line)}.heat{padding:9px;display:grid;gap:3px;min-height:88px}.cell{min-height:9px;border-radius:3px;background:#edf2f7;position:relative;overflow:hidden}.cell::after{content:"";position:absolute;inset:0;opacity:.9;background:rgba(36,92,255,var(--a,.1))}.cell.neg::after{background:rgba(214,69,69,var(--a,.1))}
+  .pipeline{padding:15px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.stage{border:1px solid var(--line);background:#fbfdff;border-radius:15px;padding:10px;min-height:88px;position:relative;overflow:hidden}.stage::before{content:"";position:absolute;inset:auto 0 0 0;height:var(--fill,10%);background:linear-gradient(180deg,rgba(36,92,255,.04),rgba(36,92,255,.20))}.stage strong{position:relative;display:block;font-size:10px}.stage span{position:relative;display:block;color:var(--muted);font-family:var(--mono);font-size:11px;margin-top:7px}
+  .threat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 15px 15px}.threatBox{border:1px solid var(--line);border-radius:15px;padding:11px;background:#fbfdff}.threatBox b{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.threatBox strong{display:block;font-family:var(--mono);font-size:18px;margin-top:4px}
+  .metrics{padding:15px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.metric{border:1px solid var(--line);background:#fbfdff;border-radius:15px;padding:9px;display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:7px;align-items:center;min-width:0}.metric .name{font-size:9px;color:var(--muted);font-weight:900;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric .val{font-family:var(--mono);font-size:12px;font-weight:900}.spark{width:78px;height:23px}
+  .log{padding:15px;font-family:var(--mono);font-size:11px;color:#263041;max-height:260px;overflow:auto;background:#fbfdff;border-top:1px solid var(--line);white-space:pre-wrap}
+  @media(max-width:1050px){.top,.grid{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(4,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}#fieldSvg{height:500px}}
+  @media(max-width:620px){body{padding:7px}.app{gap:9px}.head,.formula,.explain,.controls,.workload,.matrixPanel,.pipeline,.metrics,.log{padding:11px}.buttons{grid-template-columns:repeat(2,1fr)}.pipeline{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:1fr}.matrices{grid-template-columns:1fr}.threat{grid-template-columns:1fr;padding:0 11px 11px}.metric{grid-template-columns:minmax(0,1fr) auto 88px}.spark{width:88px}#fieldSvg{height:455px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="top">
+    <div class="card">
+      <div class="head"><div><h1>Transcendent Operator LLM Ω²</h1><p class="sub">Émulation d’un bloc Transformer où Q/K/V/O, MLP et l’attention contexte quittent le chemin dense. Le dense devient teacher/audit uniquement.</p></div></div>
+      <div class="formula">
+        h<sub>ℓ+1</sub>=h<sub>ℓ</sub>+𝒪<sub>X</sub>[ANN<sub>TopK</sub>(𝒬<sub>X</sub>[h<sub>ℓ</sub>],M<sub>KV</sub>)]+𝒟<sub>X</sub>[SwiGLU(𝒰<sub>X</sub>[h<sub>ℓ</sub>],𝒢<sub>X</sub>[h<sub>ℓ</sub>])]+Σ<sub>γ∈Γ(X)</sub>β<sub>γ</sub>𝒯<sub>γ</sub>(X)
+        <small>𝒫<sub>X</sub>[x]=Σ<sub>i≤r(X)</sub>u<sub>i</sub>⟨v<sub>i</sub>,x⟩ ; r est minimisé sous contrainte ε≤ε* ; aucune recherche mémoire globale n’est autorisée en runtime.</small>
+      </div>
+      <div class="explain">
+        <div class="pillrow"><span class="pill green">dense fallback = 0</span><span class="pill">Q/K/V/O opératoriels</span><span class="pill">MLP factorisé</span><span class="pill violet">KV → ANN Top‑K borné</span><span class="pill">teacher dense audit-only</span><span class="pill">benchmark agrégé</span></div>
+        <p>Le teacher contient davantage de composantes spectrales que l’opérateur actif. L’égalité n’est donc plus garantie par construction : un contrôleur augmente ou réduit r(X) selon l’erreur d’audit. Le workload virtuel représente un décodeur d=4096, 32 couches, 32 têtes, contexte 2048 et MLP×4.</p>
+      </div>
+    </div>
+
+    <div class="card hudSection">
+      <div class="head"><div><h2>Autopilote / contraintes</h2><p class="sub">Les entrées restent réglables, mais rang, Top‑K et experts sont décidés par le contrôleur.</p></div></div>
+      <div class="controls">
+        <div class="ctrl"><label>OOD injecté <span id="oodVal">0.38</span></label><input id="oodSlider" type="range" min="0" max="1" step="0.001" value="0.38"></div>
+        <div class="ctrl"><label>Fidélité cible <span id="qualityVal">0.985</span></label><input id="qualitySlider" type="range" min="0.95" max="0.9995" step="0.0005" value="0.985"></div>
+        <div class="ctrl"><label>Pression économie <span id="budgetVal">0.72</span></label><input id="budgetSlider" type="range" min="0" max="1" step="0.001" value="0.72"></div>
+        <div class="ctrl"><label>Mémoire / attention <span id="memVal">0.76</span></label><input id="memSlider" type="range" min="0" max="1" step="0.001" value="0.76"></div>
+        <div class="buttons"><button id="runBtn">Pause</button><button class="warn" id="burstBtn">Burst OOD</button><button class="good" id="exportBtn">LOG</button><button class="secondary" id="resetBtn">Reset</button></div>
+      </div>
+      <div class="workload">
+        <div class="workCell"><b>d_model</b><strong id="wD">4096</strong></div><div class="workCell"><b>context</b><strong id="wCtx">2048</strong></div>
+        <div class="workCell"><b>layers</b><strong id="wLayers">32</strong></div><div class="workCell"><b>heads</b><strong id="wHeads">32</strong></div>
+        <div class="workCell"><b>MLP hidden</b><strong id="wMlp">16384</strong></div><div class="workCell"><b>runtime teacher</b><strong>audit-only</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card vizWrap">
+      <div class="badge">token hℓ / Γ(X) / ANN KV / experts</div><div class="status" id="status">OPERATOR</div>
+      <svg id="fieldSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="visualisation workload LLM opératoriel">
+        <defs><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#245cff"></path></marker></defs>
+        <rect x="0" y="0" width="1000" height="620" fill="transparent"/><g id="gridLines"></g><g id="trainCloud"></g><g id="memoryCloud"></g><g id="denseGhost"></g><g id="paths"></g><g id="events"></g><g id="inputNode"></g><g id="mutationRings"></g><g id="labels"></g>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="head"><div><h2>Bloc Transformer émulé</h2><p class="sub">Micro-kernel réel D=96 ; workload LLM d=4096 comptabilisé séparément. Le benchmark mesure un projection-kernel agrégé.</p></div></div>
+      <div class="matrixPanel"><div class="matrices">
+        <div class="matrixBox"><h3>hℓ / événements Γ</h3><div id="heatX" class="heat"></div></div>
+        <div class="matrixBox"><h3>Q opératoriel</h3><div id="heatQ" class="heat"></div></div>
+        <div class="matrixBox"><h3>ANN attention</h3><div id="heatAttn" class="heat"></div></div>
+        <div class="matrixBox"><h3>hℓ+1</h3><div id="heatY" class="heat"></div></div>
+      </div></div>
+      <div class="pipeline">
+        <div class="stage" id="s0"><strong>Ω(X)</strong><span id="s0v">0</span></div><div class="stage" id="s1"><strong>r(X)</strong><span id="s1v">0</span></div><div class="stage" id="s2"><strong>Q/K/V/O</strong><span id="s2v">4</span></div><div class="stage" id="s3"><strong>ANN Top‑K</strong><span id="s3v">0</span></div><div class="stage" id="s4"><strong>MLP</strong><span id="s4v">3</span></div><div class="stage" id="s5"><strong>ε teacher</strong><span id="s5v">0</span></div><div class="stage" id="s6"><strong>FLOPs ratio</strong><span id="s6v">0</span></div>
+      </div>
+      <div class="threat">
+        <div class="threatBox"><b>FLOPs denses évités</b><strong id="avoidBig">0%</strong></div><div class="threatBox"><b>gain théorique workload</b><strong id="theoryBig">0×</strong></div><div class="threatBox"><b>benchmark projection</b><strong id="benchBig">0×</strong></div>
+        <div class="threatBox"><b>dense fallback runtime</b><strong id="fallbackBig">0</strong></div><div class="threatBox"><b>fidélité teacher</b><strong id="fidelityBig">0%</strong></div><div class="threatBox"><b>handicap débit dense toléré</b><strong id="handicapBig">0×</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card hudSection">
+    <div class="head"><div><h2>20 métriques temps réel</h2><p class="sub">Valeur instantanée + sparkline. Les timings benchmark sont agrégés pour éviter l’artefact 0 ms de la version précédente.</p></div></div>
+    <div class="metrics" id="metrics"></div><div class="log" id="log"></div>
+  </section>
+</div>
+<button class="hudToggle" id="hudToggle">HUD</button>
+
+<script>
+/*
+====================================================================================================
+TRANSCENDENT OPERATOR LLM Ω² — MONOLITHE HTML5/JS — NO WEBGL
+====================================================================================================
+
+ÉNONCÉS ET MATHS CONSERVÉS / ÉTENDUS
+------------------------------------
+1) Opérateur conditionnel général :
+   A_X[X] = Σ_{i≤r(X)} u_i(X)<v_i(X),X>
+          + Σ_{γ∈Γ(X)} β_γ(X) T_γ(X)
+          + Σ_{m∈TopK(X,M)} α_m(X) R_m
+
+   A_X = F(X, Ω(X), M, H, ε, E)
+   A_{X1} != A_{X2},  ∂_X A_X != 0,  MatMul ⊊ {A_X}
+
+2) Bloc Transformer émulé :
+   h_{l+1} = h_l
+             + O_X[ ANN_TopK(Q_X[h_l], M_KV) ]
+             + D_X[ SwiGLU(U_X[h_l], G_X[h_l]) ]
+             + Σ_{γ∈Γ(X)} β_γ T_γ(X)
+
+   Q_X,K_X,V_X,O_X,U_X,G_X,D_X sont des opérateurs low-rank adaptatifs.
+   Le contexte KV dense O(L d) est remplacé en runtime par un index ANN hiérarchique à cellule de Voronoï et candidats strictement bornés.
+
+3) Teacher / fidélité :
+   W_teacher = Σ_{k=1}^{R_teacher} u_k v_k^T
+   A_X utilise seulement r(X) composantes avec r(X) <= R_runtime < R_teacher.
+   ε_proj = ||A_X[x] - x W_teacher|| / (||h + x W_teacher|| + ε)   (erreur sur l’état résiduel)
+
+   Le contrôleur cherche :
+      min_{r,k,Γ}  C_runtime
+      s.c.         ε_audit <= ε* = 1 - qualité_cible
+
+4) Complexité projections LLM pour d=d_model, h=ρd :
+   FLOPs_dense_linear/token/block = 8 d² + 6 d h
+                                  = (8 + 6ρ)d²
+   pour ρ=4 : 32 d²
+
+   FLOPs_operator_linear/token/block
+      Q/K/V/O : 4 * [2dr + 2rd] = 16dr
+      MLP : 3 factorisations rectangulaires = 6r(d+h)
+      total = 16dr + 6r(d+h)
+            = (22 + 6ρ)dr
+   pour ρ=4 : 46dr
+
+   Attention dense : ≈ 4Ld FLOPs/token/block
+   Attention ANN : O(C_ann * e + k d), C_ann <= C_max strict.
+
+5) Mémoire poids approximative :
+   dense params/block = 4d² + 3dh = (4+3ρ)d²
+   operator active factors/block = 8dr + 3r(d+h) = (11+3ρ)dr
+   pour ρ=4 : ratio ≈ 23r/(16d).
+
+6) Garantie de non-fallback :
+   |Candidates_ANN(X)| <= ANN_MAX_CAND  pour tout X.
+   cell(X)=argmin_c ||z-μ_c|| ; Candidates=InvertedList[cell(X)].
+   Le runtime ouvre les deux cellules de Voronoï les plus proches, 16 clés chacune, soit au plus ANN_MAX_CAND=32 candidats.
+   Aucun scan global de M_KV n'est exécuté dans le chemin runtime.
+   Le scan total n'existe que dans denseAttentionAudit(), appelé périodiquement.
+
+7) Benchmark agrégé :
+   t_op = Δt / N_op sur N_op répétitions de projection low-rank.
+   t_dense = Δt / N_dense sur N_dense répétitions du teacher dense matérialisé audit-only.
+   speedup_bench = t_dense / t_op.
+   Ce benchmark JavaScript mesure un micro-kernel CPU navigateur, pas un GPU réel.
+
+MATHÉMATICIENS / STRUCTURES
+---------------------------
+- Eckart & Young / Mirsky : spectre low-rank et erreur de troncature.
+- Johnson–Lindenstrauss : sketch latent pour routage / distance.
+- Voronoï / Lloyd : quantification coarse et listes inversées ANN bornées.
+- Indyk & Motwani : référence ANN/LSH complémentaire pour une future indexation multi-table.
+- Shannon : surprise/OOD et coût informationnel.
+- Mahalanobis : distance à la distribution d'entraînement.
+- Tikhonov : régularisation du contrôleur et des corrections.
+- Banach / Lyapunov : stabilité dynamique et contraction.
+- Hebb / Hopfield : mémoire associative.
+- Candès / Tao / Donoho : parcimonie / compressed sensing.
+- Daubechies : bases parcimonieuses multirésolution.
+- Nyström / CUR : sous-échantillonnage structural d'opérateurs.
+- Hackbusch : H-matrices / interactions hiérarchiques sous-quadratiques.
+- Amdahl : disparition de l'avantage d'un accélérateur quand la fraction GEMM tend vers zéro.
+- Grothendieck / Yoneda : calcul par structure/relation plutôt que matérialisation dense.
+
+IMPORTANT
+---------
+Ce fichier est un émulateur/benchmark de structure algorithmique. Il ne prouve pas qu'un CPU navigateur
+bat un GPU NVIDIA sur un vrai LLM. Il produit les métriques nécessaires pour savoir quelles hypothèses doivent
+survivre à une implémentation native puis à un benchmark matériel réel.
+====================================================================================================
+*/
+(() => {
+"use strict";
+
+const MICRO_D=96, EMB=12, TEACHER_R=20, MIN_R=2, MAX_RUNTIME_R=16;
+const TRAIN_CLUSTERS=6, TRAIN_PER_CLUSTER=22;
+const MEM=96, ANN_MAX_CAND=32;
+const EXPERTS=20, EXPERT_IN=8, EXPERT_OUT=8;
+const AUDIT_PERIOD=36, BENCH_PERIOD=180, HIST=100, EPS=1e-12;
+const LOG_LIMIT_BYTES=18*1024*1024;
+const WORK={d:4096,context:2048,layers:32,heads:32,mlpRatio:4};
+const LAYER_NAMES=["Q","K","V","O","UP","GATE","DOWN"];
+
+const $=id=>document.getElementById(id);
+const els={
+ app:$("app"),hudToggle:$("hudToggle"),gridLines:$("gridLines"),trainCloud:$("trainCloud"),memoryCloud:$("memoryCloud"),denseGhost:$("denseGhost"),paths:$("paths"),events:$("events"),inputNode:$("inputNode"),mutationRings:$("mutationRings"),labels:$("labels"),status:$("status"),
+ heatX:$("heatX"),heatQ:$("heatQ"),heatAttn:$("heatAttn"),heatY:$("heatY"),metrics:$("metrics"),log:$("log"),
+ oodSlider:$("oodSlider"),qualitySlider:$("qualitySlider"),budgetSlider:$("budgetSlider"),memSlider:$("memSlider"),oodVal:$("oodVal"),qualityVal:$("qualityVal"),budgetVal:$("budgetVal"),memVal:$("memVal"),
+ runBtn:$("runBtn"),burstBtn:$("burstBtn"),exportBtn:$("exportBtn"),resetBtn:$("resetBtn"),avoidBig:$("avoidBig"),theoryBig:$("theoryBig"),benchBig:$("benchBig"),fallbackBig:$("fallbackBig"),fidelityBig:$("fidelityBig"),handicapBig:$("handicapBig")
+};
+
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sigmoid=x=>1/(1+Math.exp(-x));
+const fmt=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):"0.000";
+const norm=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s);};
+const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s;};
+const relError=(a,b)=>{let n=0,d=0;for(let i=0;i<a.length;i++){const e=a[i]-b[i];n+=e*e;d+=b[i]*b[i];}return Math.sqrt(n)/(Math.sqrt(d)+EPS);};
+const residualError=(base,a,b)=>{let n=0,d=0;for(let i=0;i<a.length;i++){const e=a[i]-b[i],r=base[i]+b[i];n+=e*e;d+=r*r;}return Math.sqrt(n)/(Math.sqrt(d)+EPS);};
+const rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function fvec(n,s=.2){const a=new Float64Array(n);for(let i=0;i<n;i++)a[i]=randn()*s;return a;}
+function zeros(n){return new Float64Array(n);}
+function addScaled(dst,src,k=1){for(let i=0;i<dst.length;i++)dst[i]+=src[i]*k;return dst;}
+function softmax(scores){let m=-Infinity;for(const x of scores)if(x>m)m=x;const e=new Float64Array(scores.length);let s=0;for(let i=0;i<scores.length;i++){e[i]=Math.exp(scores[i]-m);s+=e[i];}for(let i=0;i<e.length;i++)e[i]/=s+EPS;return e;}
+function topIndices(arr,k){const p=new Array(arr.length);for(let i=0;i<arr.length;i++)p[i]=[Math.abs(arr[i]),i];p.sort((a,b)=>b[0]-a[0]);const out=[];for(let i=0;i<Math.min(k,p.length);i++)out.push(p[i][1]);return out;}
+function sampleUnique(n,k){const s=new Set();while(s.size<k)s.add((Math.random()*n)|0);return [...s];}
+
+let running=true,t0=performance.now(),last=t0,tick=0,burst=0,benchSink=0;
+let X=zeros(MICRO_D),Xprev=zeros(MICRO_D),phase=zeros(MICRO_D);
+let sketch=[],trainCenters=[],trainCloudPts=[],layers={},experts=[];
+let memory=[],clusterMembers=[];
+let audit={projection:0,attention:0,total:0,fidelity:1,layer:"Q",denseMs:0};
+let bench={operatorUs:0,denseUs:0,speedup:0,lastTick:0};
+let controller={rank:5,topK:7,experts:3,lowProj:0,lowAttn:0,highProj:0,highAttn:0};
+let fallbackCount=0,logRows=[];
+
+const metricNames=[
+ "temps_s","active_rank","active_experts","ann_candidates","ann_topk",
+ "operator_flops_token","dense_flops_token","flops_ratio","theoretical_speedup","dense_flops_avoided",
+ "audit_rel_error","teacher_fidelity","bench_operator_us","bench_dense_us","bench_speedup",
+ "weight_bytes_ratio","dense_handicap_tolerated","stability_margin","omega_ood","novelty_flux"
+];
+const values=Object.fromEntries(metricNames.map(k=>[k,0]));
+const histories=Object.fromEntries(metricNames.map(k=>[k,[]]));
+
+function makeLayer(name,offset){
+ const U=new Float64Array(MICRO_D*TEACHER_R),V=new Float64Array(TEACHER_R*MICRO_D),sigma=new Float64Array(TEACHER_R);
+ for(let k=0;k<TEACHER_R;k++){
+   sigma[k]=Math.exp(-0.72*k)*(1+0.035*Math.sin(offset+k));
+   const sc=Math.sqrt(sigma[k])/Math.sqrt(MICRO_D);
+   for(let i=0;i<MICRO_D;i++)U[i*TEACHER_R+k]=randn()*sc;
+   for(let j=0;j<MICRO_D;j++)V[k*MICRO_D+j]=randn()*sc;
+ }
+ return {name,U,V,sigma};
+}
+
+function applyLayer(x,L,r){
+ const latent=new Float64Array(r),out=zeros(MICRO_D);
+ for(let k=0;k<r;k++){let s=0;for(let i=0;i<MICRO_D;i++)s+=x[i]*L.U[i*TEACHER_R+k];latent[k]=s;}
+ for(let j=0;j<MICRO_D;j++){let s=0;for(let k=0;k<r;k++)s+=latent[k]*L.V[k*MICRO_D+j];out[j]=s;}
+ return out;
+}
+
+function materializeTeacher(L){
+ const W=new Float64Array(MICRO_D*MICRO_D);
+ for(let i=0;i<MICRO_D;i++)for(let j=0;j<MICRO_D;j++){let s=0;for(let k=0;k<TEACHER_R;k++)s+=L.U[i*TEACHER_R+k]*L.V[k*MICRO_D+j];W[i*MICRO_D+j]=s;}
+ return W;
+}
+function denseMatVec(x,W){const out=zeros(MICRO_D);for(let j=0;j<MICRO_D;j++){let s=0;for(let i=0;i<MICRO_D;i++)s+=x[i]*W[i*MICRO_D+j];out[j]=s;}return out;}
+
+function buildSketch(){
+ sketch=Array.from({length:EMB},()=>{const idx=sampleUnique(MICRO_D,10),w=new Float64Array(10);for(let i=0;i<10;i++)w[i]=randn()*.52;return {idx,w};});
+}
+function sketchPhi(x){const z=zeros(EMB);for(let e=0;e<EMB;e++){let s=0;const q=sketch[e];for(let j=0;j<q.idx.length;j++)s+=x[q.idx[j]]*q.w[j];z[e]=s;}return z;}
+function nearestTrain(z){let best=Infinity,idx=0;for(let c=0;c<trainCenters.length;c++){let s=0;for(let d=0;d<EMB;d++){const q=z[d]-trainCenters[c][d];s+=q*q;}const dd=Math.sqrt(s);if(dd<best){best=dd;idx=c;}}return {dist:best,idx};}
+
+function annCandidates(z){
+ const scored=[];for(let c=0;c<trainCenters.length;c++){let d2=0;for(let d=0;d<EMB;d++){const q=z[d]-trainCenters[c][d];d2+=q*q;}scored.push([d2,c]);}scored.sort((a,b)=>a[0]-b[0]);
+ const out=[];for(let q=0;q<Math.min(2,scored.length);q++){const bucket=clusterMembers[scored[q][1]]||[];for(const idx of bucket){out.push(idx);if(out.length>=ANN_MAX_CAND)return out;}}
+ return out;
+}
+function memoryRetrieve(z,wantedK,gain){
+ const candidates=annCandidates(z),scores=[];
+ for(const idx of candidates){const m=memory[idx];let d2=0;for(let d=0;d<EMB;d++){const q=z[d]-m.emb[d];d2+=q*q;}scores.push([-24*d2,idx]);}
+ scores.sort((a,b)=>b[0]-a[0]);const k=Math.min(wantedK,scores.length),chosen=scores.slice(0,k),weights=softmax(chosen.map(x=>x[0]));const out=zeros(MICRO_D);
+ for(let a=0;a<chosen.length;a++){const v=memory[chosen[a][1]].val;for(let j=0;j<MICRO_D;j++)out[j]+=weights[a]*v[j]*gain;}
+ return {out,candidates:candidates.length,indices:chosen.map(x=>x[1]),weights,topK:k};
+}
+function denseAttentionAudit(z,gain){
+ const scores=new Array(MEM);for(let i=0;i<MEM;i++){let d2=0;for(let d=0;d<EMB;d++){const q=z[d]-memory[i].emb[d];d2+=q*q;}scores[i]=-24*d2;}
+ const w=softmax(scores),out=zeros(MICRO_D);for(let i=0;i<MEM;i++)for(let j=0;j<MICRO_D;j++)out[j]+=w[i]*memory[i].val[j]*gain;return out;
+}
+
+function selectExperts(z,omega,eventDensity){
+ const desired=clamp(Math.round(controller.experts+omega*1.5+eventDensity*2),1,7);const scored=[];
+ for(let i=0;i<experts.length;i++){const a=Math.sin(z[0]*.8+z[1]*.5+experts[i].phase)+Math.cos((z[2]||0)*.35-experts[i].phase*.7)+.1*Math.sin(tick*.01+i);scored.push([a,i]);}
+ scored.sort((a,b)=>b[0]-a[0]);return scored.slice(0,desired).map(x=>x[1]);
+}
+function expertAction(x,active,eventSet,gate){const out=zeros(MICRO_D);let ops=0;for(const ei of active){const e=experts[ei];for(let a=0;a<e.inIdx.length;a++){const ii=e.inIdx[a];if(!eventSet.has(ii))continue;const xv=x[ii];for(let b=0;b<e.outIdx.length;b++){out[e.outIdx[b]]+=xv*e.W[a*EXPERT_OUT+b]*gate;ops+=2;}}}return {out,ops};}
+
+function makeRuntime(){
+ for(let n=0;n<LAYER_NAMES.length;n++)layers[LAYER_NAMES[n]]=makeLayer(LAYER_NAMES[n],n*1.37);
+ buildSketch();
+ trainCenters=Array.from({length:TRAIN_CLUSTERS},(_,c)=>{const z=fvec(EMB,.28);z[0]=Math.cos(c/TRAIN_CLUSTERS*Math.PI*2)*2.25;z[1]=Math.sin(c/TRAIN_CLUSTERS*Math.PI*2)*1.8;return z;});
+ trainCloudPts=[];for(const c of trainCenters)for(let i=0;i<TRAIN_PER_CLUSTER;i++){const p=zeros(EMB);for(let d=0;d<EMB;d++)p[d]=c[d]+randn()*.27;trainCloudPts.push(p);}
+ memory=[];clusterMembers=Array.from({length:TRAIN_CLUSTERS},()=>[]);const valueCenters=Array.from({length:TRAIN_CLUSTERS},()=>fvec(MICRO_D,.045)),perCell=MEM/TRAIN_CLUSTERS;for(let cidx=0;cidx<TRAIN_CLUSTERS;cidx++){for(let n=0;n<perCell;n++){const c=trainCenters[cidx],emb=zeros(EMB),val=zeros(MICRO_D);for(let d=0;d<EMB;d++)emb[d]=c[d]+randn()*.16;for(let j=0;j<MICRO_D;j++)val[j]=valueCenters[cidx][j]+randn()*.006;const idx=memory.length;memory.push({emb,val,cell:cidx});clusterMembers[cidx].push(idx);}}
+ experts=Array.from({length:EXPERTS},(_,i)=>{const W=new Float64Array(EXPERT_IN*EXPERT_OUT);for(let j=0;j<W.length;j++)W[j]=randn()*.08;return {inIdx:sampleUnique(MICRO_D,EXPERT_IN),outIdx:sampleUnique(MICRO_D,EXPERT_OUT),W,phase:i/EXPERTS*Math.PI*2};});
+ X=fvec(MICRO_D,.16);Xprev=new Float64Array(X);phase=new Float64Array(MICRO_D);for(let i=0;i<MICRO_D;i++)phase[i]=rnd(0,Math.PI*2);
+}
+
+function swiglu(a,b){const out=zeros(a.length);for(let i=0;i<a.length;i++){const s=b[i]*sigmoid(b[i]);out[i]=a[i]*s;}return out;}
+
+function updateController(quality,budget){
+ const target=Math.max(5e-4,1-quality),p=audit.projection,a=audit.attention;
+ if(p>target*.92){controller.highProj++;controller.lowProj=0;}else if(p<target*.28){controller.lowProj++;controller.highProj=0;}else{controller.highProj=0;controller.lowProj=0;}
+ if(controller.highProj>=1){controller.rank=Math.min(MAX_RUNTIME_R,controller.rank+1);controller.highProj=0;}
+ if(controller.lowProj>=3 && budget>.35){const floor=quality>=.98?4:MIN_R;controller.rank=Math.max(floor,controller.rank-1);controller.lowProj=0;}
+ if(a>target*1.15){controller.highAttn++;controller.lowAttn=0;}else if(a<target*.30){controller.lowAttn++;controller.highAttn=0;}else{controller.highAttn=0;controller.lowAttn=0;}
+ if(controller.highAttn>=1){controller.topK=Math.min(12,controller.topK+1);controller.highAttn=0;}
+ if(controller.lowAttn>=3 && budget>.35){const floor=quality>=.98?6:3;controller.topK=Math.max(floor,controller.topK-1);controller.lowAttn=0;}
+ const o=values.omega_ood||0;controller.experts=clamp(Math.round(1.5+o*2.5+(1-budget)*2),1,6);
+}
+
+function auditTeacher(state,quality,budget,memGain){
+ const layerName=LAYER_NAMES[(Math.floor(tick/AUDIT_PERIOD))%LAYER_NAMES.length],L=layers[layerName],input=state.layerInputs[layerName];
+ const td=performance.now(),W=materializeTeacher(L),dense=denseMatVec(input,W),op=applyLayer(input,L,controller.rank);audit.denseMs=performance.now()-td;
+ audit.projection=residualError(X,op,dense);
+ const denseAttn=denseAttentionAudit(state.qz,memGain*state.gate),attnErr=residualError(X,state.attn.out,denseAttn);audit.attention=attnErr;
+ audit.total=Math.sqrt(.75*audit.projection*audit.projection+.25*audit.attention*audit.attention);audit.fidelity=clamp(1-audit.total,0,1);audit.layer=layerName;
+ updateController(quality,budget);
+}
+
+function virtualWorkload(rank,activeExperts,annCand,topK,eventDensity){
+ const d=WORK.d,L=WORK.context,h=WORK.mlpRatio*d;
+ const denseLinear=8*d*d+6*d*h,denseAttn=4*L*d,dense=denseLinear+denseAttn;
+ const operatorLinear=16*d*rank+6*rank*(d+h);
+ const routeEmbed=64,ann=annCand*routeEmbed*3+2*topK*d;
+ const expert=activeExperts*Math.max(1,eventDensity*d)*16;
+ const operator=operatorLinear+ann+expert;
+ const ratio=operator/(dense+EPS),weightDense=(4*d*d+3*d*h),weightOp=(8*d*rank+3*rank*(d+h));
+ return {dense,operator,ratio,avoided:1-clamp(ratio,0,1),speedup:1/Math.max(ratio,EPS),weightRatio:weightOp/(weightDense+EPS)};
+}
+
+function microBenchmark(){
+ const L=layers.Q,r=controller.rank,W=materializeTeacher(L),Nop=260,Nd=70;
+ let t=performance.now();for(let n=0;n<Nop;n++){const y=applyLayer(X,L,r);benchSink+=y[(n*7)%MICRO_D];}const op=(performance.now()-t)*1000/Nop;
+ t=performance.now();for(let n=0;n<Nd;n++){const y=denseMatVec(X,W);benchSink+=y[(n*11)%MICRO_D];}const de=(performance.now()-t)*1000/Nd;
+ bench.operatorUs=op;bench.denseUs=de;bench.speedup=de/(op+EPS);bench.lastTick=tick;
+}
+
+function calculate(dt){
+ const oodDrive=clamp(+els.oodSlider.value+burst,0,1.35),quality=+els.qualitySlider.value,budget=+els.budgetSlider.value,memGain=+els.memSlider.value;burst*=Math.pow(.982,dt*60);
+ Xprev=new Float64Array(X);for(let i=0;i<MICRO_D;i++){const stable=.30*Math.sin(tick*.015+phase[i])+.13*Math.sin(tick*.004+i*.23),alien=(i%3===0?1:-.5)*oodDrive*(.72*Math.sin(tick*.028+i*.59)+.28*Math.sin(tick*.067+i)),impulse=(tick%(103+i%17)===0)?randn()*.65*oodDrive:0;X[i]=lerp(X[i],stable+alien+impulse+randn()*.006,.12);}
+ const z=sketchPhi(X),near=nearestTrain(z),omega=clamp((near.dist-.58)/2.3,0,1.5),gate=sigmoid(7.2*(omega-.32));
+ const delta=new Float64Array(MICRO_D);for(let i=0;i<MICRO_D;i++)delta[i]=X[i]-Xprev[i];const eventCount=clamp(Math.round(MICRO_D*(.06+.24*gate+.08*(1-budget))),4,36),eventIdx=topIndices(delta,eventCount),eventSet=new Set(eventIdx),eventDensity=eventCount/MICRO_D;
+ const rank=controller.rank;
+ const q=applyLayer(X,layers.Q,rank),k=applyLayer(X,layers.K,rank),v=applyLayer(X,layers.V,rank),qSketch=sketchPhi(q),qz=zeros(EMB);for(let d=0;d<EMB;d++)qz[d]=.88*z[d]+.12*qSketch[d];const attn=memoryRetrieve(qz,controller.topK,memGain*gate);
+ const oIn=new Float64Array(MICRO_D);for(let i=0;i<MICRO_D;i++)oIn[i]=.45*v[i]+attn.out[i];const o=applyLayer(oIn,layers.O,rank);
+ const up=applyLayer(X,layers.UP,rank),g=applyLayer(X,layers.GATE,rank),sw=swiglu(up,g),down=applyLayer(sw,layers.DOWN,rank);
+ const activeExperts=selectExperts(z,omega,eventDensity),ex=expertAction(X,activeExperts,eventSet,gate),Y=new Float64Array(X);addScaled(Y,o,.85);addScaled(Y,down,.85);addScaled(Y,ex.out,1);
+ const layerInputs={Q:X,K:X,V:X,O:oIn,UP:X,GATE:X,DOWN:sw};
+ const state={z,near,omega,gate,eventIdx,eventSet,eventDensity,q,k,v,qz,attn,o,up,g,down,activeExperts,ex,Y,layerInputs};
+ if(tick%AUDIT_PERIOD===0) auditTeacher(state,quality,budget,memGain);
+ if(tick%BENCH_PERIOD===0) microBenchmark();
+ const vw=virtualWorkload(rank,activeExperts.length,attn.candidates,attn.topK,eventDensity),prevOmega=histories.omega_ood.at(-1)??omega,novelty=Math.abs(omega-prevOmega)/Math.max(dt,.001),stability=clamp(1/(1+5*audit.total+.6*gate+.4*eventDensity),0,1);
+ values.temps_s=(performance.now()-t0)/1000;values.active_rank=rank;values.active_experts=activeExperts.length;values.ann_candidates=attn.candidates;values.ann_topk=attn.topK;values.operator_flops_token=vw.operator;values.dense_flops_token=vw.dense;values.flops_ratio=vw.ratio;values.theoretical_speedup=vw.speedup;values.dense_flops_avoided=vw.avoided;values.audit_rel_error=audit.total;values.teacher_fidelity=audit.fidelity;values.bench_operator_us=bench.operatorUs;values.bench_dense_us=bench.denseUs;values.bench_speedup=bench.speedup;values.weight_bytes_ratio=vw.weightRatio;values.dense_handicap_tolerated=vw.speedup;values.stability_margin=stability;values.omega_ood=omega;values.novelty_flux=novelty;
+ for(const name of metricNames){histories[name].push(values[name]);if(histories[name].length>HIST)histories[name].shift();}
+ return state;
+}
+
+function init(){
+ makeRuntime();running=true;tick=0;burst=0;t0=performance.now();last=t0;fallbackCount=0;logRows=[];controller={rank:5,topK:7,experts:3,lowProj:0,lowAttn:0,highProj:0,highAttn:0};audit={projection:0,attention:0,total:0,fidelity:1,layer:"Q",denseMs:0};bench={operatorUs:0,denseUs:0,speedup:0,lastTick:0};for(const k of metricNames)histories[k]=[];
+ buildGrid();buildMetrics();drawStatic();createHeatmap(els.heatX,8,8);createHeatmap(els.heatQ,8,8);createHeatmap(els.heatAttn,8,8);createHeatmap(els.heatY,8,8);updateControls();addLog("INIT","LLM emulator Ω² : dense inference absent; ANN strictement borné; teacher dense audit-only; contrôleur rang/Top-K actif.");
+}
+
+function buildGrid(){let h="";for(let x=80;x<=920;x+=70)h+=`<line x1="${x}" y1="70" x2="${x}" y2="550" stroke="#d9e1ee" stroke-width="1" opacity=".55"/>`;for(let y=90;y<=530;y+=55)h+=`<line x1="60" y1="${y}" x2="940" y2="${y}" stroke="#d9e1ee" stroke-width="1" opacity=".55"/>`;h+=`<line x1="500" y1="70" x2="500" y2="550" stroke="#b8c3d6" stroke-width="1.4" opacity=".75"/><line x1="60" y1="310" x2="940" y2="310" stroke="#b8c3d6" stroke-width="1.4" opacity=".75"/>`;els.gridLines.innerHTML=h;}
+function worldToSvg(z){return [500+clamp(z[0],-3.6,3.6)*118,310-clamp(z[1],-2.8,2.8)*92];}
+function drawStatic(){let c="";for(const p of trainCloudPts){const [x,y]=worldToSvg(p);c+=`<circle cx="${x}" cy="${y}" r="3.3" fill="#245cff" opacity=".18"/>`;}for(const p of trainCenters){const [x,y]=worldToSvg(p);c+=`<circle cx="${x}" cy="${y}" r="37" fill="none" stroke="#245cff" stroke-width="2" opacity=".18"/><circle cx="${x}" cy="${y}" r="6" fill="#245cff" opacity=".72"/>`;}els.trainCloud.innerHTML=c;let m="";for(let i=0;i<memory.length;i+=8){const [x,y]=worldToSvg(memory[i].emb);m+=`<rect x="${x-4}" y="${y-4}" width="8" height="8" rx="2" fill="#00a983" opacity=".38"/>`;}els.memoryCloud.innerHTML=m;}
+function createHeatmap(el,r,c){el.style.gridTemplateColumns=`repeat(${c},1fr)`;el.innerHTML="";for(let i=0;i<r*c;i++){const d=document.createElement("div");d.className="cell";el.appendChild(d);}}
+function updateHeatmap(el,data){const flat=Array.from(data),n=el.children.length,sampled=new Array(n);for(let i=0;i<n;i++)sampled[i]=flat[Math.floor(i*flat.length/n)]||0;let mx=EPS;for(const v of sampled)mx=Math.max(mx,Math.abs(v));[...el.children].forEach((c,i)=>{const v=sampled[i];c.classList.toggle("neg",v<0);c.style.setProperty("--a",clamp(Math.abs(v)/mx,.03,.95).toFixed(3));c.title=fmt(v,6);});}
+function buildMetrics(){els.metrics.innerHTML="";for(const name of metricNames){const m=document.createElement("div");m.className="metric";m.innerHTML=`<div class="name">${name}</div><div class="val" id="m_${name}">0</div><svg class="spark" id="sp_${name}" viewBox="0 0 120 24" preserveAspectRatio="none"></svg>`;els.metrics.appendChild(m);}}
+
+function updateSvg(s){
+ const [x,y]=worldToSvg(s.z),c=worldToSvg(trainCenters[s.near.idx]);let p=`<line x1="${x}" y1="${y}" x2="${c[0]}" y2="${c[1]}" stroke="#d64545" stroke-width="${1+s.omega*4}" opacity="${.15+s.gate*.42}" stroke-dasharray="8 8" marker-end="url(#arrow)"/>`;
+ for(let k=0;k<s.attn.indices.length;k++){const m=memory[s.attn.indices[k]],q=worldToSvg(m.emb),w=s.attn.weights[k];p+=`<line x1="${x}" y1="${y}" x2="${q[0]}" y2="${q[1]}" stroke="#00a983" stroke-width="${1+w*12}" opacity="${clamp(.15+w*.9,.15,.82)}"/>`;}
+ const names=["Q","K","V","O","UP","G","D"],rr=118;for(let i=0;i<7;i++){const a=i/7*Math.PI*2+tick*.0035,ex=x+Math.cos(a)*rr,ey=y+Math.sin(a)*rr;p+=`<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="#7755ff" stroke-width="1.7" opacity=".34"/><circle cx="${ex}" cy="${ey}" r="7" fill="#7755ff" opacity=".70"/><text x="${ex+10}" y="${ey+4}" fill="#6545d7" font-size="11" font-weight="900">${names[i]}</text>`;}els.paths.innerHTML=p;
+ let ev="";for(let i=0;i<Math.min(22,s.eventIdx.length);i++){const a=i/Math.max(1,s.eventIdx.length)*Math.PI*2+tick*.014,r=48+(s.eventIdx[i]%13)*5;ev+=`<circle cx="${x+Math.cos(a)*r}" cy="${y+Math.sin(a)*r}" r="${2.4+(s.eventIdx[i]%4)}" fill="#d58500" opacity="${.35+s.gate*.5}"/>`;}els.events.innerHTML=ev;
+ const r1=27+s.gate*60,r2=42+s.omega*75;els.inputNode.innerHTML=`<circle cx="${x}" cy="${y}" r="${r2}" fill="none" stroke="#d64545" stroke-width="${2+s.gate*4}" opacity="${.10+s.gate*.28}" filter="url(#glow)"/><circle cx="${x}" cy="${y}" r="${r1}" fill="rgba(36,92,255,.07)" stroke="#245cff" stroke-width="${3+s.gate*2}"/><circle cx="${x}" cy="${y}" r="11" fill="${s.gate>.66?'#d64545':s.gate>.33?'#d58500':'#245cff'}" filter="url(#glow)"/>`;
+ let rings="";for(let i=0;i<5;i++){const r=17+i*21+s.gate*38+((tick+i*13)%55);rings+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s.gate>.5?'#d64545':'#245cff'}" stroke-width="1.5" opacity="${clamp((s.gate+.13)*(1-i*.15),0,.60)}"/>`;}els.mutationRings.innerHTML=rings;
+ const ghostOpacity=clamp(values.flops_ratio*4,.02,.28);let g="";for(let i=0;i<8;i++)for(let j=0;j<8;j++)g+=`<rect x="${735+j*18}" y="${438+i*13}" width="13" height="8" rx="2" fill="#111827" opacity="${ghostOpacity}"/>`;els.denseGhost.innerHTML=g;
+ els.labels.innerHTML=`<text x="${x+20}" y="${y-19}" fill="#111827" font-size="17" font-weight="900">hℓ → 𝒜X</text><text x="${x+20}" y="${y+3}" fill="#667085" font-size="12" font-family="monospace">Ω=${fmt(s.omega)} r=${controller.rank} ANN=${s.attn.candidates}/${ANN_MAX_CAND}</text><text x="735" y="422" fill="#667085" font-size="11" font-weight="850">dense teacher / audit-only</text>`;
+ const avoid=Math.round(values.dense_flops_avoided*100);els.status.textContent=`LLM DENSE FLOPs AVOIDED ${avoid}%`;els.status.style.background=avoid>95?"#14835b":avoid>80?"#d58500":"#111827";
+}
+
+function updatePanels(s){
+ const masked=new Float64Array(MICRO_D);for(let i=0;i<MICRO_D;i++)masked[i]=s.eventSet.has(i)?X[i]:X[i]*.04;updateHeatmap(els.heatX,masked);updateHeatmap(els.heatQ,s.q);updateHeatmap(els.heatAttn,s.attn.out);updateHeatmap(els.heatY,s.Y);
+ const set=(id,val,fill)=>{$(id).style.setProperty("--fill",`${clamp(fill*100,2,100)}%`);$(`${id}v`).textContent=typeof val==="number"?fmt(val):val;};
+ set("s0",s.omega,s.omega);set("s1",controller.rank,controller.rank/MAX_RUNTIME_R);set("s2",4,.62);set("s3",`${s.attn.topK}/${s.attn.candidates}`,s.attn.candidates/ANN_MAX_CAND);set("s4",3,.72);set("s5",audit.total,1-clamp(audit.total*20,0,1));set("s6",values.flops_ratio,1-values.flops_ratio);
+ els.avoidBig.textContent=`${Math.round(values.dense_flops_avoided*1000)/10}%`;els.theoryBig.textContent=`${fmt(values.theoretical_speedup,1)}×`;els.benchBig.textContent=bench.speedup?`${fmt(bench.speedup,2)}×`:"warming";els.fallbackBig.textContent=String(fallbackCount);els.fidelityBig.textContent=`${fmt(values.teacher_fidelity*100,2)}%`;els.handicapBig.textContent=`${fmt(values.dense_handicap_tolerated,1)}×`;
+}
+function updateMetrics(){for(const k of metricNames){const v=$("m_"+k);if(v){const q=values[k];v.textContent=(Math.abs(q)>=1e8)?q.toExponential(2):fmt(q,4);}const sp=$("sp_"+k),h=histories[k];if(!sp||h.length<2){if(sp)sp.innerHTML="";continue;}let mn=Infinity,mx=-Infinity;for(const q of h){if(q<mn)mn=q;if(q>mx)mx=q;}const span=Math.max(EPS,mx-mn),pts=h.map((q,i)=>`${(i/(HIST-1)*120).toFixed(1)},${(22-(q-mn)/span*20).toFixed(1)}`).join(" "),lp=pts.split(" ").at(-1).split(",");sp.innerHTML=`<polyline points="${pts}" fill="none" stroke="#245cff" stroke-width="2.1" vector-effect="non-scaling-stroke"/><circle cx="${lp[0]}" cy="${lp[1]}" r="2.1" fill="#245cff"/>`;}}
+function updateControls(){els.oodVal.textContent=(+els.oodSlider.value).toFixed(2);els.qualityVal.textContent=(+els.qualitySlider.value).toFixed(4);els.budgetVal.textContent=(+els.budgetSlider.value).toFixed(2);els.memVal.textContent=(+els.memSlider.value).toFixed(2);}
+function addLog(type,msg){const row={ts:new Date().toISOString(),t:values.temps_s||0,type,msg,metrics:{...values},controller:{rank:controller.rank,topK:controller.topK,experts:controller.experts},audit:{...audit},bench:{...bench}};logRows.push(row);if(logRows.length>4200)logRows.shift();els.log.textContent=logRows.slice(-14).map(r=>`[${r.t.toFixed(2)}s] ${r.type} :: ${r.msg}`).join("\n");els.log.scrollTop=els.log.scrollHeight;}
+function maybeLog(){if(tick%120!==0)return;const target=1-(+els.qualitySlider.value);addLog("LLM",`r=${controller.rank}, ANN=${values.ann_candidates}/${ANN_MAX_CAND}, topK=${values.ann_topk}, ε=${audit.total.toExponential(2)} (cible ${target.toExponential(2)}), workload≈${values.theoretical_speedup.toFixed(1)}× moins de FLOPs.`);}
+function loop(now){const dt=clamp((now-last)/1000,.001,.05);last=now;if(running){tick++;updateControls();const s=calculate(dt);updateSvg(s);updatePanels(s);updateMetrics();maybeLog();}requestAnimationFrame(loop);}
+
+els.runBtn.addEventListener("click",()=>{running=!running;els.runBtn.textContent=running?"Pause":"Run";addLog(running?"RUN":"PAUSE",running?"Émulation LLM relancée.":"Émulation figée.");});
+els.burstBtn.addEventListener("click",()=>{burst=.9;addLog("BURST","OOD brutal injecté : le contrôleur doit préserver la fidélité sans fallback dense.");});
+els.resetBtn.addEventListener("click",()=>init());
+els.hudToggle.addEventListener("click",()=>document.body.classList.toggle("hudHidden"));
+for(const e of [els.oodSlider,els.qualitySlider,els.budgetSlider,els.memSlider])e.addEventListener("input",updateControls);
+
+els.exportBtn.addEventListener("click",()=>{
+ const header={name:"transcendent_operator_llm_omega2",version:"omega2_llm_emulator",runtime_dense_gemm:false,dense_fallback_count:fallbackCount,ann_candidate_hard_cap:ANN_MAX_CAND,audit_dense_period:AUDIT_PERIOD,benchmark_period:BENCH_PERIOD,micro:{D:MICRO_D,teacher_rank:TEACHER_R,max_runtime_rank:MAX_RUNTIME_R,memory:MEM,ann_cells:TRAIN_CLUSTERS,ann_candidates_cap:ANN_MAX_CAND},workload:{...WORK,mlpHidden:WORK.d*WORK.mlpRatio},equations:{operator:"A_X[x]=sum_i<=r u_i<v_i,x> + sparse experts + ANN TopK memory",llm:"h_{l+1}=h_l+O_X[ANN_TopK(Q_X[h],M_KV)]+D_X[SwiGLU(U_X[h],G_X[h])]+experts",dense_flops:"8d^2+6dh+4Ld",operator_flops:"16dr+6r(d+h)+ANN+experts"},final:{...values},controller:{rank:controller.rank,topK:controller.topK,experts:controller.experts},audit:{...audit},bench:{...bench},notes:["Dense teacher is audit-only and excluded from runtime path.","ANN candidates are hard-capped by an inverted Voronoi cell; no memory full-scan fallback exists in runtime.","Virtual LLM FLOP/weight ratios are analytical workload accounting, not hardware measurements.","Benchmark is an aggregated JavaScript CPU micro-kernel projection benchmark, not a GPU comparison."]};
+ let rows=[JSON.stringify(header),...logRows.map(r=>JSON.stringify(r))],text=rows.join("\n");while(new Blob([text]).size>LOG_LIMIT_BYTES&&rows.length>2){rows.splice(1,Math.ceil((rows.length-1)*.12));text=rows.join("\n");}const blob=new Blob([text],{type:"application/x-ndjson"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`transcendent_operator_llm_omega2_${new Date().toISOString().replace(/[:.]/g,"-")}.ndjson`;document.body.appendChild(a);a.click();URL.revokeObjectURL(a.href);a.remove();addLog("EXPORT",`NDJSON ${Math.round(blob.size/1024)} KiB, plafond 18 MiB.`);
+});
+
+init();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
